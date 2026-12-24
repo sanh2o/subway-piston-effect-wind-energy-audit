@@ -1,0 +1,5 @@
+regime,speed_ms,raw_flux_w,turbine_w,daily_kwh_25pct
+"Light platform breeze",2,48.0,16.8,0.101
+"Normal piston gust",5,750.0,262.5,1.575
+"Strong express tunnel",8,3072.0,1075.2,6.451
+"Extreme jet shaft",12,10368.0,3628.8,21.773

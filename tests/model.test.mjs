@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { windFluxW, turbineW, avgDailyKwh } from '../web/js/model.js';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const data = JSON.parse(fs.readFileSync(path.join(root, 'web/data/study.json'), 'utf8'));
+
+test('zero wind gives zero watts', () => assert.equal(windFluxW(0), 0));
+test('5 m/s over 10 m2 flux = 750 W', () => assert.equal(windFluxW(5, 10, 1.2), 750));
+test('5 m/s at Cp=0.35 yields 262.5 W', () => assert.ok(Math.abs(turbineW(5, 10, 0.35, 1.2) - 262.5) < 1e-9));
+test('power scales as v^3', () => assert.ok(Math.abs(windFluxW(10) / windFluxW(5) - 8) < 1e-9));
+test('Cp clamped at Betz limit 16/27', () => assert.ok(Math.abs(turbineW(5, 10, 0.9, 1.2) - windFluxW(5, 10, 1.2) * (16 / 27)) < 1e-6));
+test('daily kWh at 5 m/s, 25% duty < 2 kWh', () => assert.ok(avgDailyKwh(5, 10, 0.25) < 2));
+test('doubling area doubles power', () => assert.ok(Math.abs(turbineW(5, 20) / turbineW(5, 10) - 2) < 1e-9));
+test('duty=0 gives 0 kWh', () => assert.equal(avgDailyKwh(8, 10, 0), 0));
+test('12 m/s jet shaft > 3000 W instantaneous', () => assert.ok(turbineW(12, 10, 0.35) > 3000));
+test('turbineW <= windFluxW always', () => assert.ok(turbineW(8, 10, 0.5) < windFluxW(8, 10)));
+test('speeds sorted ascending', () => { for (let i = 0; i < 3; i++) assert.ok(data.speeds[i].v < data.speeds[i + 1].v); });
+test('dataset has 4 speed presets', () => assert.equal(data.speeds.length, 4));

@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Subway Wind-Turbine Free-Lunch Audit</title>
+<meta name="description" content="Why can’t cities power an entire metro station just by dropping wind turbines inside breezy subway tunnels?">
+<meta property="og:title" content="Subway Wind-Turbine Free-Lunch Audit">
+<meta property="og:description" content="Why can’t cities power an entire metro station just by dropping wind turbines inside breezy subway tunnels?">
+<meta property="og:image" content="og-card.png">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Tier 3 Audit · #424 · Bizarre urban, transit &amp; megaproject thought experiments · MumbaiRailSim · IN · GB · JP · US</div>
+  <h1>Why can’t cities power an entire metro station just by dropping wind turbines inside breezy subway tunnels?</h1>
+  <p class="thesis" id="thesis">Computing baseline from open parameters…</p>
+</section>
+<div class="kpis" id="kpis"></div>
+<div class="card panel" style="margin:16px 0">
+  <h3>Harvestable power (W) from a 10 m² tunnel turbine vs. gust speed</h3>
+  <div id="chart"></div>
+  <p class="small" style="margin:8px 0 0;color:var(--muted)" id="chart-note">Natural wind is free; subway wind is paid for directly by the train&#x27;s electricity meter!</p>
+</div>
+<div class="card panel" style="margin:16px 0">
+  <div class="sec-h"><h3 style="margin:0">Tunnel wind energy yield (10 m² swept area, Cp = 0.35)</h3><a class="small" href="calculator.html">Open interactive lab →</a></div>
+  <div class="tbl"><table id="tbl"></table></div>
+</div>
+<div class="grid g2" style="margin:16px 0">
+  <div class="callout teal" style="margin:0;max-width:none">
+    <div class="kicker" style="margin-bottom:8px">Ponder &amp; Commentate</div>
+    <p>Every viral green-tech video suggests strapping spinning turbines along subway walls to capture &#x27;wasted&#x27; train gusts. Thermodynamics politely taps on the glass.</p><p>The gust only exists because the train pushed air out of its way using grid electricity. Put a turbine in the tunnel and you raise tunnel back-pressure — mostly stealing power from the locomotive at double conversion loss. Only brake-deceleration zones give a genuine tiny reclaim.</p>
+  </div>
+  <div class="callout" style="margin:0;max-width:none">
+    <div class="kicker" style="margin-bottom:8px;color:#8a6115">Make It Useful · Rule of Thumb</div>
+    <ul style='margin:0;padding-left:18px'><li>Always run the ½ρAv³ check on viral &#x27;free kinetic energy&#x27; gadgets (sidewalk tiles, gym bikes, tunnel fans).</li><li>For metros, regenerative braking recovers ~20–30% of traction energy cleanly — dwarfing tunnel turbines by orders of magnitude.</li></ul>
+  </div>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { COL, fmt, svg, text, scale, nice, ticks, hover, clear, renderChrome } from './js/kit.js';
+import { windFluxW, turbineW, avgDailyKwh } from './js/model.js';
+renderChrome({"brandMain": "½ρAv³", "brandSub": "Piston-Effect Betz Audit", "repo": "https://github.com/sanh2o/subway-piston-effect-wind-energy-audit", "tabs": [["home", "index.html", "Overview"], ["calc", "calculator.html", "Calculator"], ["meth", "methods.html", "Methods"]], "active": "home", "footerHtml": "<span>Open-data &amp; first-principles audit</span><span>MIT License</span>"});
+const data = await (await fetch('./data/study.json')).json();
+const rows = data.speeds.map(s => ({ ...s, flux: windFluxW(s.v, data.area_m2), out: turbineW(s.v, data.area_m2, data.cp), kwh: avgDailyKwh(s.v, data.area_m2, 0.25, data.cp) }));
+document.getElementById('thesis').innerHTML = `A breezy <strong>5 m/s</strong> metro tunnel gust sweeps just <strong>${fmt.n(rows[1].flux, 0)} W</strong> across a giant 10 m² rotor — netting <strong>${fmt.n(rows[1].out, 0)} W</strong> peak (<strong>${fmt.n(rows[1].kwh, 2)} kWh/day</strong> at 25% train duty)! One AC split unit drinks 10× more.`;
+document.getElementById('kpis').innerHTML = `<div class="kpi bad"><b>${fmt.n(rows[1].out, 0)} W</b><span>Peak @ 5 m/s (10 m²)</span></div><div class="kpi warn"><b>${fmt.n(rows[1].kwh, 2)} kWh</b><span>Daily @ 25% duty</span></div><div class="kpi"><b>59.3%</b><span>Betz hard ceiling</span></div><div class="kpi good"><b>20–30%</b><span>Regen braking saved</span></div>`;
+const W = 680, H = 195, sx = scale(0, 4000, 200, W - 70);
+const g = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart' }, document.getElementById('chart'));
+rows.forEach((r, i) => { const y = 20 + i * 42; text(g, 192, y + 17, `${r.label} (${r.v} m/s)`, { 'text-anchor': 'end', 'font-size': 10 }); const b = svg('rect', { x: 200, y: y + 2, width: Math.max(3, sx(r.out) - 200), height: 24, rx: 3, fill: r.out < 1000 ? COL.terra : COL.teal }, g); text(g, sx(r.out) + 6, y + 18, `${fmt.n(r.out, 0)} W (${fmt.n(r.kwh, 1)} kWh/d)`, { class: 'lbl' }); hover(b, `<b>${r.label}</b><br>Flux: ${fmt.n(r.flux, 0)} W · Net: ${fmt.n(r.out, 0)} W`); });
+document.getElementById('tbl').innerHTML = `<thead><tr><th>Regime</th><th class="n">Wind (m/s)</th><th class="n">Raw Flux (W)</th><th class="n">Turbine (W)</th><th class="n">kWh / day (25%)</th></tr></thead><tbody>` + rows.map(r => `<tr><td>${r.label}</td><td class="n">${r.v}</td><td class="n">${fmt.n(r.flux, 0)}</td><td class="n">${fmt.n(r.out, 0)}</td><td class="n">${fmt.n(r.kwh, 2)}</td></tr>`).join('') + `</tbody>`;
+</script>
+</body></html>

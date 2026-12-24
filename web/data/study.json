@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "num": 424,
+    "slug": "subway-piston-effect-wind-energy-audit",
+    "title": "Subway Wind-Turbine Free-Lunch Audit",
+    "question": "Why can’t cities power an entire metro station just by dropping wind turbines inside breezy subway tunnels?",
+    "parent": "MumbaiRailSim",
+    "section": "W",
+    "section_name": "Bizarre urban, transit & megaproject thought experiments",
+    "places": [
+      "IN",
+      "GB",
+      "JP",
+      "US"
+    ],
+    "note": "Parameters from published literature, engineering standards, or exact math; scenario presets are illustrative."
+  },
+  "rho": 1.2,
+  "area_m2": 10,
+  "cp": 0.35,
+  "speeds": [
+    {
+      "label": "Light platform breeze",
+      "v": 2
+    },
+    {
+      "label": "Normal piston gust",
+      "v": 5
+    },
+    {
+      "label": "Strong express tunnel",
+      "v": 8
+    },
+    {
+      "label": "Extreme jet shaft",
+      "v": 12
+    }
+  ]
+}
